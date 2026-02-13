@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Data/">
+    <Project Path="D:/Projects/EmployeePortal/EmployeePortal.Data/EmployeePortal.Data.csproj" />
+  </Folder>
+  <Folder Name="/Services/">
+    <Project Path="D:/Projects/EmployeePortal/EmployeePortal.Services.Data/EmployeePortal.Services.Data.csproj" Id="2950be7a-bcd3-4651-a3e0-9e991684148c" />
+  </Folder>
+  <Folder Name="/Web/">
+    <Project Path="D:/Projects/EmployeePortal/EmployeePortal.Web/EmployeePortal.Web.csproj" />
+  </Folder>
+  <Project Path="D:/Projects/EmployeePortal/EmployeePortal.Web.ViewModels/EmployeePortal.Web.ViewModels.csproj" />
+</Solution>
