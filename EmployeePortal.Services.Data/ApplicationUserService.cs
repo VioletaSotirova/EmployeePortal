@@ -14,6 +14,5 @@ namespace EmployeePortal.Services.Data
             this._userRepository = userRepository;
             this._leaveTypeRepository = leaveTypeRepository;
         }
-
     }
 }
