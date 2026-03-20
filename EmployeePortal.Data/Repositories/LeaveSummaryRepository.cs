@@ -22,15 +22,14 @@ namespace EmployeePortal.Data.Repositories
 
             return await _context.EmployeeLeavesSummary
                  .Where(x => x.ApplicationUserId == employeeId)
+                 .Include(x => x.LeaveType)
                  .ToListAsync();
         }
-
         public async Task<EmployeeLeaveSummary?> GetByEmployeeYearAndTypeAsync(string employeeId, int year, int leaveTypeId)
         {
             return await _context.EmployeeLeavesSummary
                  .FirstOrDefaultAsync(x => x.ApplicationUserId == employeeId && x.Year == year && x.LeaveTypeId == leaveTypeId);
         }
-
         public async Task<EmployeeLeaveSummary?> GetByIdAsync(int id)
         {
             return await _context.EmployeeLeavesSummary
