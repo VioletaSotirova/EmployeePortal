@@ -1,12 +1,7 @@
-﻿using EmployeePortal.Data;
-using EmployeePortal.Data.Models;
-using EmployeePortal.Services.Data;
 using EmployeePortal.Services.Data.Interfaces;
 using EmployeePortal.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace EmployeePortal.Web.Controllers
@@ -15,23 +10,86 @@ namespace EmployeePortal.Web.Controllers
     public class LeaveRequestController : Controller
     {
         private readonly ILeaveRequestService _leaveRequestService;
+        private readonly ILeaveSummaryService _leaveSummaryService;
 
-        public LeaveRequestController(ILeaveRequestService leaveRequestService)
+        public LeaveRequestController(
+            ILeaveRequestService leaveRequestService,
+            ILeaveSummaryService leaveSummaryService)
         {
             _leaveRequestService = leaveRequestService;
+            _leaveSummaryService = leaveSummaryService;
         }
 
         [HttpGet]
         public async Task<IActionResult> Index(string userId)
         {
             var idUser = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(idUser))
+                return Unauthorized();
+
+            var currentYear = DateTime.UtcNow.Year;
+            await _leaveSummaryService.EnsureSummariesForUserAndYearAsync(idUser, currentYear);
+            await _leaveSummaryService.EnsureSummariesForUserAndYearAsync(idUser, currentYear - 1);
+
             var leaveRequestsList = await _leaveRequestService.GetAllRequestsAsync(idUser);
 
             return View(leaveRequestsList);
         }
 
         [HttpGet]
+        public async Task<IActionResult> Summary()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var currentYear = DateTime.UtcNow.Year;
+            var previousYear = currentYear - 1;
+
+            await _leaveSummaryService.EnsureSummariesForUserAndYearAsync(userId, currentYear);
+            await _leaveSummaryService.EnsureSummariesForUserAndYearAsync(userId, previousYear);
+
+            var allSummaries = await _leaveSummaryService.GetSummariesForUserAsync(userId);
+
+            var currentYearModels = allSummaries
+                .Where(s => s.Year == currentYear)
+                .Select(s => new LeaveSummaryItemViewModel
+                {
+                    LeaveTypeName = s.LeaveType.Name,
+                    Year = s.Year,
+                    TotalDays = s.TotalDays,
+                    UsedDays = s.UsedDays
+                })
+                .OrderBy(x => x.LeaveTypeName)
+                .ToList();
+
+            var previousYearModels = allSummaries
+                .Where(s => s.Year == previousYear)
+                .Select(s => new LeaveSummaryItemViewModel
+                {
+                    LeaveTypeName = s.LeaveType.Name,
+                    Year = s.Year,
+                    TotalDays = s.TotalDays,
+                    UsedDays = s.UsedDays
+                })
+                .OrderBy(x => x.LeaveTypeName)
+                .ToList();
+
+            var vm = new LeaveSummaryPageViewModel
+            {
+                CurrentYear = currentYear,
+                PreviousYear = previousYear,
+                CurrentYearSummaries = currentYearModels,
+                PreviousYearSummaries = previousYearModels
+            };
+
+            return View(vm);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
             var model = await _leaveRequestService.GetCreateLeaveRequestAsync();
@@ -71,27 +129,9 @@ namespace EmployeePortal.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
-        {
-            try
-            {
-                await _leaveRequestService.DeleteLeaveRequestAsync(id);
-                TempData["SuccessMessage"] = "Leave request deleted successfully.";
-            }
-            catch (InvalidOperationException ex)
-            {
-                TempData["ErrorMessage"] = ex.Message;
-            }
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-
         public async Task<IActionResult> Cancel(int id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); 
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (userId == null)
             {
