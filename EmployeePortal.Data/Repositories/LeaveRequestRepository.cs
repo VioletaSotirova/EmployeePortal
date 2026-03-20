@@ -15,9 +15,8 @@ namespace EmployeePortal.Data.Repositories
         public async Task AddAsync(LeaveRequest leaveRequest)
         {
             await _context.LeaveRequests.AddAsync(leaveRequest);
-
+            await _context.SaveChangesAsync();
         }
-
         public async Task<IEnumerable<LeaveRequest>> GetByEmployeeIdAsync(string employeeId)
         {
             var leaveRequests = await _context.LeaveRequests
@@ -27,26 +26,24 @@ namespace EmployeePortal.Data.Repositories
 
             return leaveRequests;
         }
-
         public async Task<LeaveRequest> GetByIdAsync(int id)
         {
             var leaveRequest = await _context.LeaveRequests
                 .Include(lr => lr.LeaveType)
+                .Include(lr => lr.Employee)
                 .FirstOrDefaultAsync(lr => lr.Id == id);
 
             return leaveRequest;
         }
-
         public async Task SaveChangesAsync()
-        {
+        { 
             await _context.SaveChangesAsync();
         }
-
         public async Task UpdateAsync(LeaveRequest leaveRequest)
         {
             _context.LeaveRequests.Update(leaveRequest);
+            await _context.SaveChangesAsync();
         }
-
         public async Task DeleteAsync(int id)
         {
             var entity = await _context.LeaveRequests.FindAsync(id);
@@ -56,30 +53,46 @@ namespace EmployeePortal.Data.Repositories
                 _context.LeaveRequests.Remove(entity);
             }
         }
-
         public async Task<IEnumerable<LeaveRequest>> GetAllAsync()
         {
-            await _context.LeaveRequests
-                .Include(lr => lr.LeaveType)
-                .ToListAsync();
-
-            return await _context.LeaveRequests.ToListAsync();
+            return await _context.LeaveRequests
+                 .Include(lr => lr.LeaveType)
+                 .Include(lr => lr.Employee)
+                 .ToListAsync();
         }
-
-        public async Task<LeaveRequest?> GetForApprovalAsync(int id)
+        public async Task<LeaveRequest?> GetForProcessingAsync(int id)
         {
             return await _context.LeaveRequests
                 .Include(lr => lr.Employee)
-                    .ThenInclude(e => e.LeaveSummaries)
+                .ThenInclude(e => e.LeaveSummaries)
+                .FirstOrDefaultAsync(lr => lr.Id == id);
+        }
+        public async Task<LeaveRequest?> GetByIdWithDetailsAsync(int id)
+        {
+            return await _context.LeaveRequests
+                .Include(lr => lr.LeaveType)
+                .Include(lr => lr.Employee)
                 .FirstOrDefaultAsync(lr => lr.Id == id);
         }
 
-        public async Task<LeaveRequest> GetForCancelAsync(int id)
+        public async Task<bool> HasOverlappingRequestAsync(string employeeId, DateTime startDate, DateTime endDate)
         {
-           return await _context.LeaveRequests
-                .Include(lr => lr.Employee)
-                .ThenInclude(e => e.LeaveSummaries)
-                .FirstOrDefaultAsync(lr => lr.Id == id);
+            return await _context.LeaveRequests
+                .AnyAsync(lr =>
+                lr.EmployeeId == employeeId &&
+                lr.Status != LeaveRequestStatus.Cancelled &&
+                lr.StartDate <= endDate &&
+                lr.EndDate >= startDate);
+        }
+        public async Task<bool> HasOverlappingRequestAsync(string employeeId, DateTime startDate, DateTime endDate, int? excludeRequestId)
+        {
+            return await _context.LeaveRequests
+                .AnyAsync(lr =>
+                    lr.EmployeeId == employeeId &&
+                    lr.Status != LeaveRequestStatus.Cancelled &&
+                    (excludeRequestId == null || lr.Id != excludeRequestId) &&
+                    lr.StartDate <= endDate &&
+                    lr.EndDate >= startDate);
         }
     }
 }
