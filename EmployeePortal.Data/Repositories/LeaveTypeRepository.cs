@@ -19,7 +19,6 @@ namespace EmployeePortal.Data.Repositories
                 .FirstOrDefaultAsync(lt => lt.Id == id);
             return leaveType;
         }
-
         public async Task<IEnumerable<LeaveType>> GetAllLeaveTypesAsync()
         {
             var leaveTypes = await _context.LeaveTypes

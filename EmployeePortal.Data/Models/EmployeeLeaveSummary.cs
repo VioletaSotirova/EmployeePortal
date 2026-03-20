@@ -20,7 +20,6 @@ namespace EmployeePortal.Data.Models
 
         [ForeignKey(nameof(ApplicationUserId))]
         public ApplicationUser ApplicationUser { get; set; } = null!;
-
         public int Year { get; set; }
 
         [Required]

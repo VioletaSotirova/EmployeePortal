@@ -127,6 +127,8 @@ namespace EmployeePortal.Data.Migrations
                     b.HasIndex("SalaryId");
 
                     b.ToTable("Bonuses");
+
+                    b.ToTable("Bonuses", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.EmployeeLeaveSummary", b =>
@@ -161,6 +163,14 @@ namespace EmployeePortal.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("EmployeeLeavesSummary");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
+
+                    b.HasIndex("LeaveTypeId");
+
+                    b.ToTable("EmployeeLeavesSummary", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.LeaveRequest", b =>
@@ -210,6 +220,8 @@ namespace EmployeePortal.Data.Migrations
                     b.HasIndex("ReviewedByHrId");
 
                     b.ToTable("LeaveRequests");
+
+                    b.ToTable("LeaveRequests", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.LeaveType", b =>
@@ -237,6 +249,8 @@ namespace EmployeePortal.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("LeaveTypes");
+
+                    b.ToTable("LeaveTypes", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.Notification", b =>
@@ -270,12 +284,10 @@ namespace EmployeePortal.Data.Migrations
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
                     b.HasKey("Id");
-
                     b.HasIndex("RecipientId");
-
                     b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.Salary", b =>
@@ -298,12 +310,10 @@ namespace EmployeePortal.Data.Migrations
 
                     b.Property<decimal>("TotalBonus")
                         .HasColumnType("decimal(18,2)");
-
                     b.HasKey("Id");
-
                     b.HasIndex("EmployeeId");
-
                     b.ToTable("Salaries");
+                    b.ToTable("Salaries", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

@@ -12,11 +12,9 @@ namespace EmployeePortal.Data.Models
         [Required]
         [MaxLength(50)]
         public string LastName { get; set; } = null!;
-
         public DateTime HireDate { get; set; }
         public DateTime? LeaveDate { get; set; }
         public bool IsActive => LeaveDate == null;
-
         public ICollection<LeaveRequest> LeaveRequests { get; set; } = new HashSet<LeaveRequest>();
         public ICollection<LeaveRequest> LeaveRequestsReviewed { get; set; } = new List<LeaveRequest>();
         public ICollection<Salary> Salaries { get; set; } = new HashSet<Salary>();
