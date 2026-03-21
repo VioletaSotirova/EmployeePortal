@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace EmployeePortal.Web.ViewModels
 {
@@ -16,6 +16,5 @@ namespace EmployeePortal.Web.ViewModels
         public DateTime EndDate { get; set; }
 
         public List<LeaveTypeDropdownViewModel> LeaveTypes { get; set; } = new();
-
     }
 }

@@ -1,0 +1,49 @@
+﻿@model EmployeePortal.Web.ViewModels.LeaveSummaryPageViewModel
+
+<h2>Отпуск – @Model.CurrentYear</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Тип отпуск</th>
+            <th>Общо дни</th>
+            <th>Използвани</th>
+            <th>Оставащи</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.CurrentYearSummaries)
+        {
+            <tr>
+                <td>@item.LeaveTypeName</td>
+                <td>@item.TotalDays</td>
+                <td>@item.UsedDays</td>
+                <td>@item.RemainingDays</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3>Предходна година – @Model.PreviousYear</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Тип отпуск</th>
+            <th>Общо дни</th>
+            <th>Използвани</th>
+            <th>Оставащи</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.PreviousYearSummaries)
+        {
+            <tr>
+                <td>@item.LeaveTypeName</td>
+                <td>@item.TotalDays</td>
+                <td>@item.UsedDays</td>
+                <td>@item.RemainingDays</td>
+            </tr>
+        }
+    </tbody>
+</table>
