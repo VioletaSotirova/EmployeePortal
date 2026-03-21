@@ -1,0 +1,45 @@
+﻿@model IEnumerable<EmployeePortal.Web.ViewModels.CurrentlyOnLeaveViewModel>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Currently On Leave";
+    var selectedDate = (DateTime)(ViewBag.Date ?? DateTime.Today);
+}
+
+<h2>Currently On Leave</h2>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-3">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" value="@selectedDate.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Show</button>
+    </div>
+</form>
+
+<table class="table table-dark table-striped">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Leave type</th>
+            <th>Period</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="3" class="text-center">No results.</td></tr>
+        }
+        else
+        {
+            foreach (var x in Model)
+            {
+                <tr>
+                    <td>@x.EmployeeName</td>
+                    <td>@x.LeaveTypeName</td>
+                    <td>@x.StartDate - @x.EndDate</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

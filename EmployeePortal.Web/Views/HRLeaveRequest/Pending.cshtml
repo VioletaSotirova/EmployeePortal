@@ -1,0 +1,82 @@
+@model IEnumerable<EmployeePortal.Web.ViewModels.LeaveRequestHrListItemViewModel>
+@using EmployeePortal.Web.ViewModels
+
+@{
+    ViewData["Title"] = "Pending Requests";
+    Layout = "_DashboardLayout";
+    var filter = ViewBag.Filter as LeaveRequestPendingFilterViewModel ?? new LeaveRequestPendingFilterViewModel();
+    var leaveTypes = ViewBag.LeaveTypes as List<LeaveTypeDropdownViewModel> ?? new List<LeaveTypeDropdownViewModel>();
+}
+
+<h2>Заявления за одобрение</h2>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-3">
+        <label class="form-label">Служител</label>
+        <input type="text" name="EmployeeName" value="@filter.EmployeeName" class="form-control" placeholder="Име..." />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Тип отпуск</label>
+        <select name="LeaveTypeId" class="form-select">
+            <option value="">Всички</option>
+            @foreach (var lt in leaveTypes)
+            {
+                if (filter.LeaveTypeId == lt.Id)
+                {
+                    <option value="@lt.Id" selected>@lt.Name</option>
+                }
+                else
+                {
+                    <option value="@lt.Id">@lt.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">От дата</label>
+        <input type="date" name="FromDate" value="@(filter.FromDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">До дата</label>
+        <input type="date" name="ToDate" value="@(filter.ToDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Филтрирай</button>
+        <a asp-action="Pending" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+
+<table class="table table-dark table-striped">
+    <thead>
+        <tr>
+            <th>Служител</th>
+            <th>Тип</th>
+            <th>Период</th>
+            <th>Дни</th>
+            <th>Създадено на</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6" class="text-center">Няма заявки.</td></tr>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.EmployeeName</td>
+                    <td>@item.LeaveTypeName</td>
+                    <td>@item.StartDate.ToString("dd.MM.yyyy") - @item.EndDate.ToString("dd.MM.yyyy")</td>
+                    <td>@item.TotalDays</td>
+                    <td>@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <a asp-controller="HRLeaveRequest" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Детайли</a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

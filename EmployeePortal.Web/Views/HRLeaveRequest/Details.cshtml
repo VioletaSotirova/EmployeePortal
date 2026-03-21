@@ -1,0 +1,27 @@
+﻿@model EmployeePortal.Web.ViewModels.LeaveRequestDetailsViewModel
+
+<h2>Детайли за отпуск</h2>
+
+<p><strong>Служител:</strong> @Model.EmployeeName</p>
+<p><strong>Тип:</strong> @Model.LeaveTypeName</p>
+<p><strong>Период:</strong> @Model.StartDate.ToShortDateString() - @Model.EndDate.ToShortDateString()</p>
+<p><strong>Дни:</strong> @Model.TotalDays</p>
+<p><strong>Статус:</strong> @Model.Status</p>
+
+<form asp-action="Approve" method="post">
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <div class="form-group">
+        <label for="HrComment">Коментар (по избор)</label>
+        <textarea name="HrComment" class="form-control"></textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Одобри</button>
+</form>
+
+<form asp-action="Reject" method="post" class="mt-2">
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <div class="form-group">
+        <label for="HrComment">Коментар (по избор)</label>
+        <textarea name="HrComment" class="form-control"></textarea>
+    </div>
+    <button type="submit" class="btn btn-danger">Откажи</button>
+</form>
