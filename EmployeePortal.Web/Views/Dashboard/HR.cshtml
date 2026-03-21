@@ -1,0 +1,76 @@
+﻿@model EmployeePortal.Web.ViewModels.DashboardViewModels.HrDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "HR Dashboard";
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card bg-dark text-light border-secondary">
+            <div class="card-body">
+                <div class=" fw-bold">Pending requests</div>
+                <div class="fs-2 fw-bold">@Model.PendingCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-dark text-light border-secondary">
+            <div class="card-body">
+                <div class="fw-bold">On leave today</div>
+                <div class="fs-2 fw-bold">@Model.OnLeaveTodayCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-dark text-light border-secondary">
+            <div class="card-body">
+                <div class="fw-bold">Unread notifications</div>
+                <div class="fs-2 fw-bold">@Model.UnreadNotificationsCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-dark text-light border-secondary">
+    <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+        <span>Latest pending requests</span>
+        <a class="btn btn-sm btn-outline-light" asp-controller="HRLeaveRequest" asp-action="Pending">Open all</a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-dark table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Period</th>
+                    <th>Days</th>
+                    <th>Created</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.LatestPending.Any())
+                {
+                    <tr><td colspan="5" class="text-center">No pending requests.</td></tr>
+                }
+                else
+                {
+                    foreach (var item in Model.LatestPending)
+                    {
+                        <tr>
+                            <td>@item.LeaveTypeName</td>
+                            <td>@item.StartDate:dd.MM.yyyy - @item.EndDate:dd.MM.yyyy</td>
+                            <td>@item.TotalDays</td>
+                            <td>@item.CreatedOn:dd.MM.yyyy</td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-info"
+                                   asp-controller="HRLeaveRequest" asp-action="Details" asp-route-id="@item.Id">
+                                    Review
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

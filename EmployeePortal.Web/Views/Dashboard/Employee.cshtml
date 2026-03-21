@@ -1,0 +1,19 @@
+﻿@model EmployeePortal.Web.ViewModels.DashboardViewModels.EmployeeDashboardViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Dashboard";
+}
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card bg-dark text-light border-secondary">
+            <div class="card-body">
+                <div class="fs-2">Remaining annual leave</div>
+                <div class="fs-2 fw-bold">@Model.RemainingAnnualLeaveDays days</div>
+                <a class="btn btn-sm btn-outline-light mt-2" asp-controller="LeaveRequest" asp-action="Summary">
+                    View summary
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
