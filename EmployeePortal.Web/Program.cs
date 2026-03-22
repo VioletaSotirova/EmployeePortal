@@ -16,7 +16,7 @@ if (builder.Environment.IsDevelopment())
 }
 
 // Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -35,13 +35,11 @@ builder.Services.AddScoped<ILeaveTypeRepository, LeaveTypeRepository>();
 builder.Services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
 builder.Services.AddScoped<ILeaveSummaryRepository, LeaveSummaryRepository>();
 
-
 builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 builder.Services.AddScoped<IApplicationUserService, ApplicationUserService>();
 builder.Services.AddScoped<ILeaveSummaryService, LeaveSummaryService>();
 
-
-// Swagger / OpenAPI
+// Swagger / OpenAPI (optional)
 //builder.Services.AddEndpointsApiExplorer();
 //builder.Services.AddSwaggerGen();
 
@@ -50,14 +48,13 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-   // app.UseMigrationsEndPoint();
-   // app.UseSwagger();
-   // app.UseSwaggerUI();
+    // app.UseMigrationsEndPoint();
+    // app.UseSwagger();
+    // app.UseSwaggerUI();
 }
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -69,7 +66,6 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-// Map attribute-routed API controllers (e.g., [Route("api/[controller]")])
 app.MapControllers();
 
 app.MapControllerRoute(
