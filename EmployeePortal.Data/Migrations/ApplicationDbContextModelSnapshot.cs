@@ -284,9 +284,11 @@ namespace EmployeePortal.Data.Migrations
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
+
                     b.HasIndex("RecipientId");
-                    b.ToTable("Notifications");
+
                     b.ToTable("Notifications", (string)null);
                 });
 
@@ -310,9 +312,11 @@ namespace EmployeePortal.Data.Migrations
 
                     b.Property<decimal>("TotalBonus")
                         .HasColumnType("decimal(18,2)");
+
                     b.HasKey("Id");
+
                     b.HasIndex("EmployeeId");
-                    b.ToTable("Salaries");
+
                     b.ToTable("Salaries", (string)null);
                 });
 

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
 namespace EmployeePortal.Data
 {
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
@@ -58,11 +59,13 @@ namespace EmployeePortal.Data
                 .HasForeignKey(lr => lr.EmployeeId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+
             builder.Entity<LeaveRequest>()
                 .HasOne(lr => lr.ReviewedByHr)
                 .WithMany(u => u.LeaveRequestsReviewed)
                 .HasForeignKey(lr => lr.ReviewedByHrId)
                 .OnDelete(DeleteBehavior.NoAction);
+
         }
     }
 }

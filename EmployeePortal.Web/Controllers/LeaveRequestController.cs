@@ -90,6 +90,20 @@ namespace EmployeePortal.Web.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized();
+
+            var vm = await _leaveRequestService.GetDetailsForEmployeeAsync(id, userId);
+            if (vm == null)
+                return NotFound();
+
+            return View(vm);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Create()
         {
             var model = await _leaveRequestService.GetCreateLeaveRequestAsync();
@@ -97,6 +111,7 @@ namespace EmployeePortal.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(LeaveRequestCreateViewModel model)
         {
             if (!ModelState.IsValid)
@@ -111,6 +126,8 @@ namespace EmployeePortal.Web.Controllers
             try
             {
                 var employeeId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(employeeId))
+                    return Unauthorized();
 
                 await _leaveRequestService.CreateLeaveRequestAsync(model, employeeId);
 
@@ -125,6 +142,61 @@ namespace EmployeePortal.Web.Controllers
 
                 return View(model);
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized();
+
+            var model = await _leaveRequestService.GetEditLeaveRequestAsync(id, userId);
+            if (model == null)
+                return NotFound();
+
+            ViewBag.EditingId = id;
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, LeaveRequestCreateViewModel model)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized();
+
+            ViewBag.EditingId = id;
+
+            if (!ModelState.IsValid)
+            {
+                var refreshed = await _leaveRequestService.GetEditLeaveRequestAsync(id, userId);
+                if (refreshed == null)
+                    return NotFound();
+                model.LeaveTypes = refreshed.LeaveTypes;
+                return View(model);
+            }
+
+            try
+            {
+                await _leaveRequestService.EditLeaveRequestAsync(id, model, userId);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+
+            var again = await _leaveRequestService.GetEditLeaveRequestAsync(id, userId);
+            if (again == null)
+                return NotFound();
+            model.LeaveTypes = again.LeaveTypes;
+            return View(model);
         }
 
         [HttpPost]

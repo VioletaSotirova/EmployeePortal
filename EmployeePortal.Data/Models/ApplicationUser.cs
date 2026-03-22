@@ -12,6 +12,8 @@ namespace EmployeePortal.Data.Models
         [Required]
         [MaxLength(50)]
         public string LastName { get; set; } = null!;
+
+        [Required]
         public DateTime HireDate { get; set; }
         public DateTime? LeaveDate { get; set; }
         public bool IsActive => LeaveDate == null;

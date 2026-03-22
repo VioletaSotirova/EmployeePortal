@@ -2,7 +2,6 @@ using EmployeePortal.Data.Models;
 using EmployeePortal.Data.Repositories.Interfaces;
 using EmployeePortal.Services.Data.Interfaces;
 using EmployeePortal.Web.ViewModels;
-using Microsoft.Identity.Client;
 
 namespace EmployeePortal.Services.Data
 {
@@ -206,8 +205,57 @@ namespace EmployeePortal.Services.Data
 
         }
 
+        /// <summary>Employee views their own request details; returns null if not found or not owned.</summary>
+        public async Task<LeaveRequestDetailsViewModel?> GetDetailsForEmployeeAsync(int id, string employeeId)
+        {
+            if (string.IsNullOrWhiteSpace(employeeId))
+            {
+                throw new ArgumentException("User ID cannot be null or empty.", nameof(employeeId));
+            }
+
+            var leaveRequest = await _leaveRequestRepository.GetByIdWithDetailsAsync(id);
+            if (leaveRequest == null || leaveRequest.EmployeeId != employeeId)
+            {
+                return null;
+            }
+
+            return new LeaveRequestDetailsViewModel
+            {
+                Id = leaveRequest.Id,
+                EmployeeName = leaveRequest.Employee.FirstName + " " + leaveRequest.Employee.LastName,
+                LeaveTypeName = leaveRequest.LeaveType.Name,
+                StartDate = leaveRequest.StartDate,
+                EndDate = leaveRequest.EndDate,
+                TotalDays = leaveRequest.TotalDays,
+                Status = leaveRequest.Status.ToString(),
+                CreatedOn = leaveRequest.CreatedOn,
+                HrComment = leaveRequest.HrComment
+            };
+        }
+
+        /// <summary>Loads the edit form for a pending request belonging to the employee only.</summary>
+        public async Task<LeaveRequestCreateViewModel?> GetEditLeaveRequestAsync(int id, string employeeId)
+        {
+            if (string.IsNullOrWhiteSpace(employeeId))
+            {
+                throw new ArgumentException("User ID cannot be null or empty.", nameof(employeeId));
+            }
+
+            var leaveRequest = await _leaveRequestRepository.GetByIdWithDetailsAsync(id);
+            if (leaveRequest == null || leaveRequest.EmployeeId != employeeId || leaveRequest.Status != LeaveRequestStatus.Pending)
+            {
+                return null;
+            }
+
+            var vm = await GetCreateLeaveRequestAsync();
+            vm.SelectedLeaveTypeId = leaveRequest.LeaveTypeId;
+            vm.StartDate = leaveRequest.StartDate;
+            vm.EndDate = leaveRequest.EndDate;
+            return vm;
+        }
+
         /// <summary>Employee edits a pending request: checks overlap and available days for year/type; updates dates, days and leave type.</summary>
-        public async Task EditLeaveRequestAsync(int id, LeaveRequestCreateViewModel model)
+        public async Task EditLeaveRequestAsync(int id, LeaveRequestCreateViewModel model, string employeeId)
         {
             if (model == null)
             {
@@ -217,6 +265,11 @@ namespace EmployeePortal.Services.Data
             if (id <= 0)
             {
                 throw new ArgumentException("Invalid request id.");
+            }
+
+            if (string.IsNullOrWhiteSpace(employeeId))
+            {
+                throw new ArgumentException("Invalid employee.", nameof(employeeId));
             }
 
             if (model.StartDate < DateTime.Today)
@@ -235,6 +288,11 @@ namespace EmployeePortal.Services.Data
             if (leaveRequest == null)
             {
                 throw new InvalidOperationException("Leave request not found.");
+            }
+
+            if (leaveRequest.EmployeeId != employeeId)
+            {
+                throw new UnauthorizedAccessException("You cannot edit this request.");
             }
 
             if (leaveRequest.Status != LeaveRequestStatus.Pending)

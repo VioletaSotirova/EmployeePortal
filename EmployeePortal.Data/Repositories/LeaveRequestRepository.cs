@@ -16,7 +16,9 @@ namespace EmployeePortal.Data.Repositories
         {
             await _context.LeaveRequests.AddAsync(leaveRequest);
             await _context.SaveChangesAsync();
+
         }
+
         public async Task<IEnumerable<LeaveRequest>> GetByEmployeeIdAsync(string employeeId)
         {
             var leaveRequests = await _context.LeaveRequests
@@ -26,6 +28,7 @@ namespace EmployeePortal.Data.Repositories
 
             return leaveRequests;
         }
+
         public async Task<LeaveRequest> GetByIdAsync(int id)
         {
             var leaveRequest = await _context.LeaveRequests
@@ -36,14 +39,16 @@ namespace EmployeePortal.Data.Repositories
             return leaveRequest;
         }
         public async Task SaveChangesAsync()
-        { 
+        {
             await _context.SaveChangesAsync();
         }
+
         public async Task UpdateAsync(LeaveRequest leaveRequest)
         {
             _context.LeaveRequests.Update(leaveRequest);
             await _context.SaveChangesAsync();
         }
+
         public async Task DeleteAsync(int id)
         {
             var entity = await _context.LeaveRequests.FindAsync(id);

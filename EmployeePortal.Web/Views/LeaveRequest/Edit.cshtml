@@ -1,0 +1,33 @@
+@model EmployeePortal.Web.ViewModels.LeaveRequestCreateViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Edit Leave Request";
+    var editingId = (int)ViewBag.EditingId;
+}
+
+<h2 class="mb-3">Edit Leave Request</h2>
+
+<form asp-action="Edit" asp-route-id="@editingId" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="mb-3">
+        <label class="form-label">Leave Type</label>
+        <select asp-for="SelectedLeaveTypeId" asp-items="@(new SelectList(Model.LeaveTypes, "Id", "Name"))" class="form-control"></select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Start Date</label>
+        <input asp-for="StartDate" class="form-control" type="date" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">End Date</label>
+        <input asp-for="EndDate" class="form-control" type="date" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
