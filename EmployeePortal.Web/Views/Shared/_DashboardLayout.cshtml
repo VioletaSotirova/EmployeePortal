@@ -1,6 +1,7 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using EmployeePortal.Data.Models
 @inject UserManager<ApplicationUser> UserManager
+@inject EmployeePortal.Services.Data.Interfaces.INotificationService NotificationService
 
 @{
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
@@ -9,6 +10,11 @@
         : null;
 
     var fullName = user != null ? $"{user.FirstName} {user.LastName}" : "User";
+    var unreadNotifications = 0;
+    if (isAuthenticated && user != null)
+    {
+        unreadNotifications = await NotificationService.GetUnreadCountAsync(user.Id);
+    }
     Layout = null; 
 }
 
@@ -44,6 +50,27 @@
                     <li class="nav-item">
                         <a class="nav-link" asp-controller="HRLeaveRequest" asp-action="OnLeave">Currently On Leave</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="SalaryAdmin" asp-action="DepartmentBonus">Payroll</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="SalaryAdmin" asp-action="SalarySetup">Salary Setup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="SalaryAdmin" asp-action="BonusTypes">Bonus Types</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="SalaryAdmin" asp-action="UserDepartments">User Departments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Notification" asp-action="Index">Notifications</a>
+                    </li>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="AdminRoles" asp-action="Index">HR roles</a>
+                        </li>
+                    }
                 }
                 else
                 {
@@ -77,7 +104,10 @@
                 <div class="header-actions d-flex align-items-center gap-3">
                     <a asp-controller="Notification" asp-action="Index" class="notification-icon position-relative">
                         <span class="icon">🔔</span>
-                        <span class="badge bg-danger notification-badge">0</span>
+                        @if (unreadNotifications > 0)
+                        {
+                            <span class="badge bg-danger notification-badge">@unreadNotifications</span>
+                        }
                     </a>
                     <partial name="_LoginPartial" />
                 </div>

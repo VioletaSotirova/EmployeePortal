@@ -1,0 +1,121 @@
+@model EmployeePortal.Web.ViewModels.NotificationViewModels.NotificationInboxPageViewModel
+@{
+    ViewData["Title"] = "Notifications";
+    bool? unreadOnly = ViewBag.UnreadOnly as bool?;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Notifications</h2>
+
+    <div class="d-flex gap-2">
+        <a asp-action="Compose" class="btn btn-primary btn-sm">New message</a>
+        <form asp-action="MarkAllAsRead" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="page" value="@Model.Page" />
+            <input type="hidden" name="pageSize" value="@Model.PageSize" />
+            <button type="submit" class="btn btn-outline-light btn-sm">Mark all as read</button>
+        </form>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <input type="hidden" name="pageSize" value="@Model.PageSize" />
+    <div class="col-auto">
+        <select name="unreadOnly" class="form-select form-select-sm">
+            <option value="" selected="@(unreadOnly == null)">All</option>
+            <option value="true" selected="@(unreadOnly == true)">Unread only</option>
+            <option value="false" selected="@(unreadOnly == false)">Read only</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    </div>
+</form>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-secondary">
+        No notifications found.
+    </div>
+}
+else
+{
+    <div class="list-group mb-3">
+        @foreach (var item in Model.Items)
+        {
+            <div class="list-group-item list-group-item-action @(item.IsRead ? "" : "active")">
+                <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1">@item.Title</h6>
+                    <small>@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")</small>
+                </div>
+                @if (!string.IsNullOrEmpty(item.SenderDisplayName))
+                {
+                    <p class="mb-1 text-secondary small">From: @item.SenderDisplayName</p>
+                }
+                <p class="mb-1">@item.Message</p>
+                <small class="me-2">Type: @item.Type.ToDisplayString()</small>
+                <small class="me-3">Status: @(item.IsRead ? "Read" : "Unread")</small>
+                <a asp-action="Details"
+                   asp-route-id="@item.Id"
+                   asp-route-page="@Model.Page"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-unreadOnly="@unreadOnly"
+                   class="btn btn-sm btn-outline-light ms-2">Open</a>
+
+                @if (!item.IsRead)
+                {
+                    <form asp-action="MarkAsRead" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="page" value="@Model.Page" />
+                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                        @if (unreadOnly.HasValue)
+                        {
+                            <input type="hidden" name="unreadOnly" value="@unreadOnly.Value.ToString().ToLower()" />
+                        }
+                        <button type="submit" class="btn btn-sm btn-outline-primary ms-2">Mark as read</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Notification pages">
+        <ul class="pagination pagination-sm">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page - 1)"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-unreadOnly="@unreadOnly">Previous</a>
+            </li>
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(Model.Page == i ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-pageSize="@Model.PageSize"
+                       asp-route-unreadOnly="@unreadOnly">@i</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(Model.Page + 1)"
+                   asp-route-pageSize="@Model.PageSize"
+                   asp-route-unreadOnly="@unreadOnly">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

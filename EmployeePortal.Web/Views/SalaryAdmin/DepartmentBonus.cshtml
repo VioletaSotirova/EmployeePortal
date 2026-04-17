@@ -1,0 +1,114 @@
+@model EmployeePortal.Web.ViewModels.SalaryViewModels.DepartmentBonusPaymentViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Department Bonus";
+    var paySalaryModel = ViewBag.PaySalaryModel as EmployeePortal.Web.ViewModels.SalaryViewModels.DepartmentSalaryPaymentViewModel
+        ?? new EmployeePortal.Web.ViewModels.SalaryViewModels.DepartmentSalaryPaymentViewModel
+        {
+            Year = Model.Year,
+            Month = Model.Month,
+            Departments = Model.Departments
+        };
+}
+
+<h2 class="mb-3">Department Bonus Payment</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="card bg-dark text-light border-secondary">
+    <div class="card-header border-secondary">Pay bonus</div>
+    <div class="card-body">
+        <form method="post" asp-action="DepartmentBonus" class="row g-3">
+            @Html.AntiForgeryToken()
+
+            <div class="col-md-6">
+                <label asp-for="DepartmentId" class="form-label">Department</label>
+                <select asp-for="DepartmentId" class="form-select">
+                    <option value="">Select department</option>
+                    @foreach (var d in Model.Departments)
+                    {
+                        <option value="@d.Id">@d.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="BonusTypeId" class="form-label">Bonus type</label>
+                <select asp-for="BonusTypeId" class="form-select">
+                    <option value="">Select bonus type</option>
+                    @foreach (var bt in Model.BonusTypes)
+                    {
+                        <option value="@bt.Id">@bt.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="BonusTypeId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Year" class="form-label"></label>
+                <input asp-for="Year" class="form-control" />
+                <span asp-validation-for="Year" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Month" class="form-label"></label>
+                <input asp-for="Month" class="form-control" />
+                <span asp-validation-for="Month" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="ReasonNote" class="form-label"></label>
+                <input asp-for="ReasonNote" class="form-control" />
+                <span asp-validation-for="ReasonNote" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Pay department bonus</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card bg-dark text-light border-secondary mt-3">
+    <div class="card-header border-secondary">Mark salaries as paid</div>
+    <div class="card-body">
+        <form method="post" asp-action="MarkDepartmentPaid" class="row g-3">
+            @Html.AntiForgeryToken()
+
+            <div class="col-md-4">
+                <label class="form-label" for="payDepartmentId">Department</label>
+                <select id="payDepartmentId" name="DepartmentId" class="form-select">
+                    <option value="">Select department</option>
+                    @foreach (var d in paySalaryModel.Departments)
+                    {
+                        <option value="@d.Id" selected="@(d.Id == paySalaryModel.DepartmentId)">@d.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" for="payYear">Year</label>
+                <input id="payYear" name="Year" value="@paySalaryModel.Year" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" for="payMonth">Month</label>
+                <input id="payMonth" name="Month" value="@paySalaryModel.Month" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-success">Mark department salaries as paid</button>
+            </div>
+        </form>
+    </div>
+</div>

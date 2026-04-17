@@ -1,0 +1,54 @@
+@model EmployeePortal.Web.ViewModels.SalaryViewModels.UserDepartmentAssignmentPageViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "User Departments";
+}
+
+<h2 class="mb-3">User Departments</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<table class="table table-dark table-striped align-middle">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Department</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.FullName</td>
+                <td>@user.Email</td>
+                <td>@(user.IsActive ? "Active" : "Inactive")</td>
+                <td>
+                    <form asp-action="UserDepartments" method="post" class="d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="UserId" value="@user.UserId" />
+                        <select name="DepartmentId" class="form-select form-select-sm">
+                            <option value="">No department</option>
+                            @foreach (var dept in Model.Departments)
+                            {
+                                <option value="@dept.Id" selected="@(dept.Id == user.DepartmentId)">@dept.Name</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                    </form>
+                </td>
+                <td></td>
+            </tr>
+        }
+    </tbody>
+</table>

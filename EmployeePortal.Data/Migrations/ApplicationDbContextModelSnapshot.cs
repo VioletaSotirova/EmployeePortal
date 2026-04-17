@@ -34,6 +34,9 @@ namespace EmployeePortal.Data.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -92,6 +95,8 @@ namespace EmployeePortal.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DepartmentId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -112,7 +117,11 @@ namespace EmployeePortal.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("BonusTypeId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Reason")
                         .IsRequired()
@@ -124,11 +133,60 @@ namespace EmployeePortal.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SalaryId");
+                    b.HasIndex("BonusTypeId");
+
+                    b.HasIndex("SalaryId", "BonusTypeId")
+                        .IsUnique();
 
                     b.ToTable("Bonuses");
+                });
 
-                    b.ToTable("Bonuses", (string)null);
+            modelBuilder.Entity("EmployeePortal.Data.Models.BonusType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("BonusTypes");
+                });
+
+            modelBuilder.Entity("EmployeePortal.Data.Models.Department", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Departments");
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.EmployeeLeaveSummary", b =>
@@ -163,14 +221,6 @@ namespace EmployeePortal.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("EmployeeLeavesSummary");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ApplicationUserId");
-
-                    b.HasIndex("LeaveTypeId");
-
-                    b.ToTable("EmployeeLeavesSummary", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.LeaveRequest", b =>
@@ -220,8 +270,6 @@ namespace EmployeePortal.Data.Migrations
                     b.HasIndex("ReviewedByHrId");
 
                     b.ToTable("LeaveRequests");
-
-                    b.ToTable("LeaveRequests", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.LeaveType", b =>
@@ -249,8 +297,6 @@ namespace EmployeePortal.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("LeaveTypes");
-
-                    b.ToTable("LeaveTypes", (string)null);
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.Notification", b =>
@@ -276,6 +322,9 @@ namespace EmployeePortal.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("SenderId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -289,7 +338,9 @@ namespace EmployeePortal.Data.Migrations
 
                     b.HasIndex("RecipientId");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.Salary", b =>
@@ -301,23 +352,32 @@ namespace EmployeePortal.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("BaseSalary")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("EmployeeId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("PaidOn")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("SalaryMonth")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("TotalBonus")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EmployeeId");
+                    b.HasIndex("EmployeeId", "SalaryMonth")
+                        .IsUnique();
 
-                    b.ToTable("Salaries", (string)null);
+                    b.ToTable("Salaries");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -457,13 +517,31 @@ namespace EmployeePortal.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("EmployeePortal.Data.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("EmployeePortal.Data.Models.Department", "Department")
+                        .WithMany("Users")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Department");
+                });
+
             modelBuilder.Entity("EmployeePortal.Data.Models.Bonus", b =>
                 {
+                    b.HasOne("EmployeePortal.Data.Models.BonusType", "BonusType")
+                        .WithMany("Bonuses")
+                        .HasForeignKey("BonusTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("EmployeePortal.Data.Models.Salary", "Salary")
                         .WithMany("Bonuses")
                         .HasForeignKey("SalaryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("BonusType");
 
                     b.Navigation("Salary");
                 });
@@ -521,7 +599,14 @@ namespace EmployeePortal.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("EmployeePortal.Data.Models.ApplicationUser", "Sender")
+                        .WithMany("SentNotifications")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Recipient");
+
+                    b.Navigation("Sender");
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.Salary", b =>
@@ -597,6 +682,18 @@ namespace EmployeePortal.Data.Migrations
                     b.Navigation("Notifications");
 
                     b.Navigation("Salaries");
+
+                    b.Navigation("SentNotifications");
+                });
+
+            modelBuilder.Entity("EmployeePortal.Data.Models.BonusType", b =>
+                {
+                    b.Navigation("Bonuses");
+                });
+
+            modelBuilder.Entity("EmployeePortal.Data.Models.Department", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("EmployeePortal.Data.Models.LeaveType", b =>

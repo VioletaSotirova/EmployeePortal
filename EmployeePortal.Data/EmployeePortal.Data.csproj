@@ -16,8 +16,4 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\EmployeePortal.Web.ViewModels\EmployeePortal.Web.ViewModels.csproj" />
-  </ItemGroup>
-
 </Project>

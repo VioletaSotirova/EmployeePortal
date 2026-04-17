@@ -1,4 +1,4 @@
-﻿using EmployeePortal.Data.Models;
+using EmployeePortal.Data.Models;
 using EmployeePortal.Data.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +22,13 @@ namespace EmployeePortal.Data.Repositories
         {
             return await _context.Users
                 .Where(u => u.IsActive)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<ApplicationUser>> GetActiveUsersByDepartmentAsync(int departmentId)
+        {
+            return await _context.Users
+                .Where(u => u.LeaveDate == null && u.DepartmentId == departmentId)
                 .ToListAsync();
         }
 
@@ -61,7 +68,6 @@ namespace EmployeePortal.Data.Repositories
             return await _context.Users
                 .Include(u => u.LeaveSummaries)
                 .Include(u => u.LeaveRequests)
-                .Include(u => u.Notifications)
                 .ToListAsync();
         }
 
@@ -70,7 +76,6 @@ namespace EmployeePortal.Data.Repositories
             return await _context.Users
                 .Include(u => u.LeaveSummaries)
                 .Include(u => u.LeaveRequests)
-                .Include(u => u.Notifications)
                 .FirstOrDefaultAsync(u => u.Id == id);
         }
     }

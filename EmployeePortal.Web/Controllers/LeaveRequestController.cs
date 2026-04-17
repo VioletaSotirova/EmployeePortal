@@ -142,6 +142,13 @@ namespace EmployeePortal.Web.Controllers
 
                 return View(model);
             }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                var refreshedModel = await _leaveRequestService.GetCreateLeaveRequestAsync();
+                model.LeaveTypes = refreshedModel.LeaveTypes;
+                return View(model);
+            }
         }
 
         [HttpGet]
@@ -188,6 +195,10 @@ namespace EmployeePortal.Web.Controllers
                 ModelState.AddModelError(string.Empty, ex.Message);
             }
             catch (UnauthorizedAccessException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (ArgumentException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
             }

@@ -1,4 +1,4 @@
-﻿using EmployeePortal.Data.Models;
+using EmployeePortal.Data.Models;
 using EmployeePortal.Data.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,6 +68,7 @@ namespace EmployeePortal.Data.Repositories
         public async Task<LeaveRequest?> GetForProcessingAsync(int id)
         {
             return await _context.LeaveRequests
+                .Include(lr => lr.LeaveType)
                 .Include(lr => lr.Employee)
                 .ThenInclude(e => e.LeaveSummaries)
                 .FirstOrDefaultAsync(lr => lr.Id == id);

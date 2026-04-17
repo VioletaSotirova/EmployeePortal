@@ -1,0 +1,83 @@
+@model EmployeePortal.Web.ViewModels.SalaryViewModels.EmployeeSalarySetupPageViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Salary Setup";
+}
+
+<h2 class="mb-3">Salary Setup</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-2">
+        <label class="form-label">Year</label>
+        <input type="number" name="year" value="@Model.Year" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Month</label>
+        <input type="number" name="month" value="@Model.Month" min="1" max="12" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Department</label>
+        <select name="departmentId" class="form-select">
+            <option value="">All active employees</option>
+            @foreach (var d in Model.Departments)
+            {
+                <option value="@d.Id" selected="@(d.Id == Model.DepartmentId)">@d.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+</form>
+
+<table class="table table-dark table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Base Salary (@Model.Month/@Model.Year)</th>
+            <th>Paid</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Employees.Any())
+        {
+            <tr><td colspan="6" class="text-center">No employees found for this filter.</td></tr>
+        }
+        else
+        {
+            @foreach (var employee in Model.Employees)
+            {
+                <tr>
+                    <td>@employee.FullName</td>
+                    <td>@employee.Email</td>
+                    <td>@employee.DepartmentName</td>
+                    <td>
+                        <form asp-action="SaveSalary" method="post" class="d-flex gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="UserId" value="@employee.UserId" />
+                            <input type="hidden" name="Year" value="@Model.Year" />
+                            <input type="hidden" name="Month" value="@Model.Month" />
+                            <input type="hidden" name="DepartmentId" value="@Model.DepartmentId" />
+                            <input type="number" step="0.01" min="0" name="BaseSalary" value="@employee.BaseSalary.ToString("F2")" class="form-control form-control-sm" />
+                            <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                        </form>
+                    </td>
+                    <td>@(employee.IsPaid ? "Yes" : "No")</td>
+                    <td></td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

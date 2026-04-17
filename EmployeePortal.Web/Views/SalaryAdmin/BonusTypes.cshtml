@@ -1,0 +1,53 @@
+@model EmployeePortal.Web.ViewModels.SalaryViewModels.BonusTypeCreateViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Bonus Types";
+    var bonusTypes = ViewBag.BonusTypes as IReadOnlyList<EmployeePortal.Web.ViewModels.SalaryViewModels.BonusTypeOptionViewModel>
+        ?? Array.Empty<EmployeePortal.Web.ViewModels.SalaryViewModels.BonusTypeOptionViewModel>();
+}
+
+<h2 class="mb-3">Bonus Types</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card bg-dark text-light border-secondary">
+            <div class="card-header border-secondary">Create bonus type</div>
+            <div class="card-body">
+                <form method="post" asp-action="BonusTypes">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card bg-dark text-light border-secondary">
+            <div class="card-header border-secondary">Active bonus types</div>
+            <div class="card-body">
+                @if (!bonusTypes.Any())
+                {
+                    <div class="text-secondary">No bonus types yet.</div>
+                }
+                else
+                {
+                    <ul class="mb-0">
+                        @foreach (var item in bonusTypes)
+                        {
+                            <li>@item.Name</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

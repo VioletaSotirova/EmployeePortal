@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EmployeePortal.Data.Models
@@ -13,6 +13,12 @@ namespace EmployeePortal.Data.Models
 
         [ForeignKey(nameof(SalaryId))]
         public Salary Salary { get; set; } = null!;
+
+        [Required]
+        public int BonusTypeId { get; set; }
+
+        [ForeignKey(nameof(BonusTypeId))]
+        public BonusType BonusType { get; set; } = null!;
 
         [Required]
         [Range(0, 50000)]

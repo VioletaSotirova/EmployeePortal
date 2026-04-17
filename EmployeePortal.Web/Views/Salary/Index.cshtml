@@ -1,0 +1,66 @@
+@model EmployeePortal.Web.ViewModels.SalaryViewModels.SalaryHistoryPageViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "My Salary";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">My Salary</h2>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <label class="form-label mb-0" for="year">Year</label>
+        <select id="year" name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+            @if (!Model.AvailableYears.Any())
+            {
+                <option value="@Model.SelectedYear" selected>@Model.SelectedYear</option>
+            }
+            else
+            {
+                @foreach (var year in Model.AvailableYears)
+                {
+                    <option value="@year" selected="@(year == Model.SelectedYear)">@year</option>
+                }
+            }
+        </select>
+    </form>
+</div>
+
+<div class="alert alert-info">
+    <strong>Annual income (@Model.SelectedYear):</strong> @Model.AnnualIncome.ToString("F2")
+</div>
+
+<table class="table table-dark table-striped">
+    <thead>
+        <tr>
+            <th>Month</th>
+            <th>Base salary</th>
+            <th>Total bonus</th>
+            <th>Total</th>
+            <th>Paid</th>
+            <th>Paid on</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Months)
+        {
+            <tr>
+                <td>@row.MonthName</td>
+                @if (!row.HasRecord)
+                {
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                }
+                else
+                {
+                    <td>@row.BaseSalary.ToString("F2")</td>
+                    <td>@row.TotalBonus.ToString("F2")</td>
+                    <td>@row.TotalAmount.ToString("F2")</td>
+                    <td>@(row.IsPaid ? "Yes" : "No")</td>
+                    <td>@(row.PaidOn?.ToString("dd.MM.yyyy") ?? "—")</td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

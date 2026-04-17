@@ -1,11 +1,11 @@
-﻿@model EmployeePortal.Web.ViewModels.DashboardViewModels.HrDashboardViewModel
+@model EmployeePortal.Web.ViewModels.DashboardViewModels.HrDashboardViewModel
 @{
     Layout = "_DashboardLayout";
     ViewData["Title"] = "HR Dashboard";
 }
 
 <div class="row g-3 mb-3">
-    <div class="col-md-4">
+    <div class="col-md-6">
         <div class="card bg-dark text-light border-secondary">
             <div class="card-body">
                 <div class=" fw-bold">Pending requests</div>
@@ -13,19 +13,11 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-6">
         <div class="card bg-dark text-light border-secondary">
             <div class="card-body">
                 <div class="fw-bold">On leave today</div>
                 <div class="fs-2 fw-bold">@Model.OnLeaveTodayCount</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card bg-dark text-light border-secondary">
-            <div class="card-body">
-                <div class="fw-bold">Unread notifications</div>
-                <div class="fs-2 fw-bold">@Model.UnreadNotificationsCount</div>
             </div>
         </div>
     </div>
@@ -58,9 +50,9 @@
                     {
                         <tr>
                             <td>@item.LeaveTypeName</td>
-                            <td>@item.StartDate:dd.MM.yyyy - @item.EndDate:dd.MM.yyyy</td>
+                            <td>@item.StartDate.ToString("dd.MM.yyyy") – @item.EndDate.ToString("dd.MM.yyyy")</td>
                             <td>@item.TotalDays</td>
-                            <td>@item.CreatedOn:dd.MM.yyyy</td>
+                            <td>@item.CreatedOn.ToString("dd.MM.yyyy")</td>
                             <td>
                                 <a class="btn btn-sm btn-outline-info"
                                    asp-controller="HRLeaveRequest" asp-action="Details" asp-route-id="@item.Id">

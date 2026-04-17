@@ -5,13 +5,14 @@ using EmployeePortal.Services.Data.Interfaces;
 namespace EmployeePortal.Services.Data
 {
     /// <summary>
-    /// Creates/ensures leave summaries with proportional calculation for partial years (hire/leave)
-    /// and carryover only for leave types that count toward annual leave (max 5 days).
-    /// Maternity (CountsTowardAnnualLeave = false) will not get the 5-day carryover limit.
+    /// Ensures leave summaries: paid annual leave uses prorated entitlement; other types use full DefaultDaysPerYear.
+    /// Carryover (max 5 days) applies only when CountsTowardAnnualLeave is true.
     /// </summary>
     public class LeaveSummaryService : ILeaveSummaryService
     {
         private const int MaxCarryoverDays = 5;
+        private const int MinSummaryYear = 2000;
+        private const int MaxSummaryYear = 2100;
 
         private readonly ILeaveSummaryRepository _leaveSummaryRepository;
         private readonly IApplicationUserRepository _userRepository;
@@ -32,6 +33,8 @@ namespace EmployeePortal.Services.Data
         /// (max 5 when CountsTowardAnnualLeave) and creates the record. Used on Approve and when ensuring summaries for a year.</summary>
         public async Task<EmployeeLeaveSummary> EnsureSummaryForUserYearAndTypeAsync(string userId, int year, int leaveTypeId)
         {
+            ValidateSummaryYear(year);
+
             var existing = await _leaveSummaryRepository.GetByEmployeeYearAndTypeAsync(userId, year, leaveTypeId);
             if (existing != null)
                 return existing;
@@ -45,7 +48,7 @@ namespace EmployeePortal.Services.Data
             if (!leaveType.IsActive)
                 throw new InvalidOperationException("Leave type is not active.");
 
-            int totalDays = CalculateProportionalDaysForYear(user, leaveType, year);
+            int totalDays = LeaveEntitlementCalculator.GetAnnualEntitlementDays(user, leaveType, year);
 
             int carryover = 0;
             if (leaveType.CountsTowardAnnualLeave)
@@ -77,6 +80,8 @@ namespace EmployeePortal.Services.Data
         /// <summary>Ensures summaries for all active leave types for a given user and year; skips years before hire. Used when opening LeaveRequest/Index, Summary and Employee dashboard.</summary>
         public async Task EnsureSummariesForUserAndYearAsync(string userId, int year)
         {
+            ValidateSummaryYear(year);
+
             var user = await _userRepository.GetByIdAsync(userId);
             if (user == null) return;
 
@@ -101,6 +106,8 @@ namespace EmployeePortal.Services.Data
         /// <summary>Ensures summaries for the given year for all active employees. Intended for a background job at the start of the year.</summary>
         public async Task EnsureSummariesForYearForAllEmployeesAsync(int year)
         {
+            ValidateSummaryYear(year);
+
             var activeUsers = await _userRepository.GetActiveUsersAsync();
             foreach (var user in activeUsers)
             {
@@ -123,37 +130,15 @@ namespace EmployeePortal.Services.Data
             return summaries.ToList();
         }
 
-        /// <summary>
-        /// Calculates proportional leave days for the year based on hire date and optional leave date.
-        /// Full year = DefaultDaysPerYear; partial year = proportion of worked period.
-        /// </summary>
-        private static int CalculateProportionalDaysForYear(ApplicationUser user, LeaveType leaveType, int year)
+        private static void ValidateSummaryYear(int year)
         {
-            var yearStart = new DateTime(year, 1, 1);
-            var yearEnd = new DateTime(year, 12, 31);
-
-            if (user.HireDate.Year > year)
-                return 0;
-
-            if (user.LeaveDate.HasValue && user.LeaveDate.Value.Year < year)
-                return 0;
-
-            var workStart = user.HireDate > yearStart ? user.HireDate : yearStart;
-            var workEnd = user.LeaveDate.HasValue && user.LeaveDate.Value < yearEnd
-                ? user.LeaveDate.Value
-                : yearEnd;
-
-            if (workEnd < workStart)
-                return 0;
-
-            var daysInYear = (yearEnd - yearStart).Days + 1;
-            var daysWorked = (workEnd - workStart).Days + 1;
-
-            if (daysWorked >= daysInYear)
-                return leaveType.DefaultDaysPerYear;
-
-            var proportionalDays = (int)Math.Round(leaveType.DefaultDaysPerYear * (double)daysWorked / daysInYear);
-            return Math.Max(0, proportionalDays);
+            if (year < MinSummaryYear || year > MaxSummaryYear)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(year),
+                    year,
+                    $"Calendar year must be between {MinSummaryYear} and {MaxSummaryYear}.");
+            }
         }
     }
 }

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace EmployeePortal.Web.ViewModels
+﻿namespace EmployeePortal.Web.ViewModels
 {
     public class LeaveRequestPendingFilterViewModel
     {

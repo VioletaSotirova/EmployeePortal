@@ -1,0 +1,26 @@
+@model EmployeePortal.Web.ViewModels.NotificationViewModels.NotificationListItemViewModel
+@{
+    ViewData["Title"] = "Notification details";
+}
+
+<h2 class="mb-3">Notification details</h2>
+
+<div class="card bg-dark text-light border-secondary">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Title</h5>
+        <h6 class="card-subtitle mb-2 text-secondary">@Model.CreatedOn.ToString("dd.MM.yyyy HH:mm")</h6>
+        @if (!string.IsNullOrEmpty(Model.SenderDisplayName))
+        {
+            <p class="mb-2"><strong>From:</strong> @Model.SenderDisplayName</p>
+        }
+        <p class="card-text">@Model.Message</p>
+        <p class="mb-1"><strong>Type:</strong> @Model.Type.ToDisplayString()</p>
+        <p class="mb-0"><strong>Status:</strong> @(Model.IsRead ? "Read" : "Unread")</p>
+    </div>
+</div>
+
+<a asp-action="Index"
+   asp-route-page="@ViewBag.Page"
+   asp-route-pageSize="@ViewBag.PageSize"
+   asp-route-unreadOnly="@ViewBag.UnreadOnly"
+   class="btn btn-secondary mt-3">Back to notifications</a>

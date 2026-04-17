@@ -2,6 +2,7 @@ using EmployeePortal.Data.Models;
 using EmployeePortal.Data.Repositories.Interfaces;
 using EmployeePortal.Services.Data.Interfaces;
 using EmployeePortal.Web.ViewModels;
+using Microsoft.Extensions.Logging;
 
 namespace EmployeePortal.Services.Data
 {
@@ -10,15 +11,21 @@ namespace EmployeePortal.Services.Data
         private readonly ILeaveRequestRepository _leaveRequestRepository;
         private readonly ILeaveTypeRepository _leaveTypeRepository;
         private readonly ILeaveSummaryService _leaveSummaryService;
+        private readonly INotificationService _notificationService;
+        private readonly ILogger<LeaveRequestService> _logger;
 
         public LeaveRequestService(
             ILeaveRequestRepository leaveRequestRepository,
             ILeaveTypeRepository leaveTypeRepository,
-            ILeaveSummaryService leaveSummaryService)
+            ILeaveSummaryService leaveSummaryService,
+            INotificationService notificationService,
+            ILogger<LeaveRequestService> logger)
         {
             _leaveRequestRepository = leaveRequestRepository;
             _leaveTypeRepository = leaveTypeRepository;
             _leaveSummaryService = leaveSummaryService;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         /// <summary>HR/Admin approves a pending request: ensures summary for year/type, checks available days, increments UsedDays, marks as Approved.</summary>
@@ -67,6 +74,14 @@ namespace EmployeePortal.Services.Data
             leaveRequest.HrComment = hrComment;
 
             await _leaveRequestRepository.SaveChangesAsync();
+
+            await TryNotifyLeaveDecisionAsync(
+                leaveRequest.EmployeeId,
+                leaveRequest,
+                NotificationType.LeaveRequestApproved,
+                "Leave request approved",
+                hrComment,
+                approverId);
         }
 
         /// <summary>Employee cancels their own Pending or Approved request; if Approved, decrements UsedDays in the summary for that year/type.</summary>
@@ -203,6 +218,13 @@ namespace EmployeePortal.Services.Data
 
             await _leaveRequestRepository.SaveChangesAsync();
 
+            await TryNotifyLeaveDecisionAsync(
+                leaveRequest.EmployeeId,
+                leaveRequest,
+                NotificationType.LeaveRequestRejected,
+                "Leave request rejected",
+                hrComment,
+                approverId);
         }
 
         /// <summary>Employee views their own request details; returns null if not found or not owned.</summary>
@@ -524,6 +546,47 @@ namespace EmployeePortal.Services.Data
                     CreatedOn = lr.CreatedOn
                 })
                 .ToList();
+        }
+
+        private async Task TryNotifyLeaveDecisionAsync(
+            string employeeId,
+            LeaveRequest leaveRequest,
+            NotificationType type,
+            string title,
+            string? hrComment,
+            string? senderId)
+        {
+            try
+            {
+                var message = BuildLeaveDecisionNotificationMessage(leaveRequest, hrComment);
+                await _notificationService.CreateAsync(employeeId, title, message, type, senderId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to create leave decision notification for employee {EmployeeId}, leave request {LeaveRequestId}.",
+                    employeeId,
+                    leaveRequest.Id);
+            }
+        }
+
+        private static string BuildLeaveDecisionNotificationMessage(LeaveRequest leaveRequest, string? hrComment)
+        {
+            var typeName = leaveRequest.LeaveType?.Name ?? "Leave";
+            var text = $"{typeName}: {leaveRequest.StartDate:dd.MM.yyyy} - {leaveRequest.EndDate:dd.MM.yyyy} ({leaveRequest.TotalDays} days).";
+
+            if (!string.IsNullOrWhiteSpace(hrComment))
+            {
+                text += " Comment: " + hrComment.Trim();
+            }
+
+            if (text.Length > 500)
+            {
+                text = text[..497] + "...";
+            }
+
+            return text;
         }
     }
 }

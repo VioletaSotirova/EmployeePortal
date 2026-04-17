@@ -1,0 +1,40 @@
+@model EmployeePortal.Web.ViewModels.NotificationViewModels.NotificationComposeViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "New message";
+}
+
+<h2 class="mb-3">New message</h2>
+
+<form asp-action="Compose" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="RecipientId" class="form-label">Recipient</label>
+        <select asp-for="RecipientId"
+                asp-items="@(new SelectList(Model.Recipients, "Id", "DisplayName"))"
+                class="form-select">
+            <option value="">-- choose recipient --</option>
+        </select>
+        <span asp-validation-for="RecipientId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Message" class="form-label"></label>
+        <textarea asp-for="Message" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Message" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Send</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

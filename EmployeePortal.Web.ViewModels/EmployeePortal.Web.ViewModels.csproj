@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\EmployeePortal.Data\EmployeePortal.Data.csproj" />
+  </ItemGroup>
+
 </Project>

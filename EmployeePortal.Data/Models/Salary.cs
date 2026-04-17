@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EmployeePortal.Data.Models
@@ -22,6 +22,11 @@ namespace EmployeePortal.Data.Models
         public DateTime SalaryMonth { get; set; }
 
         public decimal TotalBonus { get; set; }
+
+        // v1 payroll state: notifications are sent only when a salary is marked as paid.
+        public bool IsPaid { get; set; } = false;
+
+        public DateTime? PaidOn { get; set; }
 
         public decimal TotalAmount => BaseSalary + TotalBonus;
 

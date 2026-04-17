@@ -1,0 +1,56 @@
+@model List<EmployeePortal.Web.ViewModels.AdminUserRoleRowViewModel>
+@{
+    ViewData["Title"] = "HR roles";
+}
+
+<h2 class="mb-3">Manage HR role</h2>
+
+@if (TempData["SuccessMessage"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["ErrorMessage"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<p class="text-muted">Grant or remove the <strong>HR</strong> role for users. Only administrators can use this page.</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Name</th>
+            <th>HR</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.Email</td>
+                <td>@row.FullName</td>
+                <td>@(row.IsHr ? "Yes" : "No")</td>
+                <td>
+                    @if (row.IsHr)
+                    {
+                        <form asp-action="SetHr" method="post" class="d-inline">
+                            <input type="hidden" name="userId" value="@row.UserId" />
+                            <input type="hidden" name="setHr" value="false" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove HR</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="SetHr" method="post" class="d-inline">
+                            <input type="hidden" name="userId" value="@row.UserId" />
+                            <input type="hidden" name="setHr" value="true" />
+                            <button type="submit" class="btn btn-sm btn-primary">Grant HR</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
