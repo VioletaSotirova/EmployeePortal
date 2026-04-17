@@ -37,7 +37,9 @@ namespace EmployeePortal.Data.Repositories
         }
         public async Task<Notification?> GetByIdAsync(int id)
         {
-            return await _context.Notifications.FindAsync(id);
+            return await _context.Notifications
+                .Include(n => n.Sender)
+                .FirstOrDefaultAsync(n => n.Id == id);
         }
         public async Task<IReadOnlyList<Notification>> GetPageForRecipientAsync(string recipientId, int skip, int take, bool? unreadOnly)
         {
@@ -54,6 +56,7 @@ namespace EmployeePortal.Data.Repositories
                 query = query.Where(n => n.IsRead);
             }
             return await query
+                .Include(n => n.Sender)
                 .OrderByDescending(n => n.CreatedOn)
                 .Skip(skip)
                 .Take(take)

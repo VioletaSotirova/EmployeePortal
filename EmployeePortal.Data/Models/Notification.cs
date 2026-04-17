@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EmployeePortal.Data.Models
@@ -13,6 +13,11 @@ namespace EmployeePortal.Data.Models
 
         [ForeignKey(nameof(RecipientId))]
         public ApplicationUser Recipient { get; set; } = null!;
+
+        public string? SenderId { get; set; }
+
+        [ForeignKey(nameof(SenderId))]
+        public ApplicationUser? Sender { get; set; }
 
         [Required]
         [MaxLength(200)]
@@ -32,8 +37,9 @@ namespace EmployeePortal.Data.Models
 
     public enum NotificationType
     {
-        LeaveRequestSubmitted = 0,
         LeaveRequestApproved = 1,
-        LeaveRequestRejected = 2
+        LeaveRequestRejected = 2,
+        PersonalMessage = 3,
+        SalaryPaid = 4
     }
 }
