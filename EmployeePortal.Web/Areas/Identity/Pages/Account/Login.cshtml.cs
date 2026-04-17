@@ -62,16 +62,18 @@ namespace EmployeePortal.Web.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "Email is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+            [StringLength(256)]
             public string Email { get; set; }
 
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
+            [Required(ErrorMessage = "Password is required.")]
             [DataType(DataType.Password)]
+            [StringLength(100, MinimumLength = 1)]
             public string Password { get; set; }
 
             /// <summary>
@@ -104,6 +106,10 @@ namespace EmployeePortal.Web.Areas.Identity.Pages.Account
             returnUrl ??= Url.Content("~/");
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+            Input.Email = Input.Email?.Trim() ?? string.Empty;
+            ModelState.Clear();
+            TryValidateModel(Input);
 
             if (ModelState.IsValid)
             {

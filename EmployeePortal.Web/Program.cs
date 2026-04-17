@@ -34,10 +34,16 @@ builder.Services.AddScoped<ILeaveTypeRepository, LeaveTypeRepository>();
 builder.Services.AddScoped<IApplicationUserRepository, ApplicationUserRepository>();
 builder.Services.AddScoped<ILeaveSummaryRepository, LeaveSummaryRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<ISalaryRepository, SalaryRepository>();
+builder.Services.AddScoped<IBonusTypeRepository, BonusTypeRepository>();
+builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
 
 builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 builder.Services.AddScoped<IApplicationUserService, ApplicationUserService>();
 builder.Services.AddScoped<ILeaveSummaryService, LeaveSummaryService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<ISalaryService, SalaryService>();
+builder.Services.AddScoped<IPayrollAdminService, PayrollAdminService>();
 
 var app = builder.Build();
 
@@ -59,8 +65,6 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapControllers();
-
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
@@ -79,6 +83,7 @@ using (var scope = app.Services.CreateScope())
 
     await IdentitySeed.SeedAsync(userManager, roleManager);
     await LeaveTypeSeed.SeedAsync(context);
+    await DepartmentSeed.SeedAsync(context);
 }
 
 app.Run();

@@ -1,0 +1,33 @@
+@model EmployeePortal.Data.Models.ApplicationUser
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<h2 class="mb-3">My Profile</h2>
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Name</dt>
+    <dd class="col-sm-9">@Model.FirstName @Model.LastName</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Hire date</dt>
+    <dd class="col-sm-9">@Model.HireDate.ToString("dd.MM.yyyy")</dd>
+    @if (Model.LeaveDate.HasValue)
+    {
+        <dt class="col-sm-3">Leave date</dt>
+        <dd class="col-sm-9">@Model.LeaveDate.Value.ToString("dd.MM.yyyy")</dd>
+    }
+    @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+    {
+        <dt class="col-sm-3">Phone</dt>
+        <dd class="col-sm-9">@Model.PhoneNumber</dd>
+    }
+</dl>
+
+<a asp-action="Edit" class="btn btn-primary">Edit profile</a>
+<a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Back</a>

@@ -1,14 +1,18 @@
-﻿@model EmployeePortal.Web.ViewModels.LeaveSummaryPageViewModel
+@model EmployeePortal.Web.ViewModels.LeaveSummaryPageViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Leave summary";
+}
 
-<h2>Отпуск – @Model.CurrentYear</h2>
+<h2>Leave – @Model.CurrentYear</h2>
 
 <table class="table">
     <thead>
         <tr>
-            <th>Тип отпуск</th>
-            <th>Общо дни</th>
-            <th>Използвани</th>
-            <th>Оставащи</th>
+            <th>Leave type</th>
+            <th>Total days</th>
+            <th>Used</th>
+            <th>Remaining</th>
         </tr>
     </thead>
     <tbody>
@@ -24,15 +28,15 @@
     </tbody>
 </table>
 
-<h3>Предходна година – @Model.PreviousYear</h3>
+<h3>Previous year – @Model.PreviousYear</h3>
 
 <table class="table">
     <thead>
         <tr>
-            <th>Тип отпуск</th>
-            <th>Общо дни</th>
-            <th>Използвани</th>
-            <th>Оставащи</th>
+            <th>Leave type</th>
+            <th>Total days</th>
+            <th>Used</th>
+            <th>Remaining</th>
         </tr>
     </thead>
     <tbody>

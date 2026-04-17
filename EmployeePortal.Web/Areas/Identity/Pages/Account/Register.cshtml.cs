@@ -46,16 +46,19 @@ namespace EmployeePortal.Web.Areas.Identity.Pages.Account
 
         public class InputModel
         {
-            [Required]
+            [Required(ErrorMessage = "First name is required.")]
+            [StringLength(50, MinimumLength = 2, ErrorMessage = "First name must be between 2 and 50 characters.")]
             [Display(Name = "First Name")]
             public string FirstName { get; set; }
 
-            [Required]
+            [Required(ErrorMessage = "Last name is required.")]
+            [StringLength(50, MinimumLength = 2, ErrorMessage = "Last name must be between 2 and 50 characters.")]
             [Display(Name = "Last Name")]
             public string LastName { get; set; }
 
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "Email is required.")]
+            [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+            [StringLength(256, ErrorMessage = "Email is too long.")]
             [Display(Name = "Email")]
             public string Email { get; set; }
 
@@ -65,6 +68,7 @@ namespace EmployeePortal.Web.Areas.Identity.Pages.Account
             [Display(Name = "Password")]
             public string Password { get; set; }
 
+            [Required(ErrorMessage = "Please confirm your password.")]
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
@@ -81,6 +85,15 @@ namespace EmployeePortal.Web.Areas.Identity.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+            // Trim whitespace so "  " does not pass [Required] only on client
+            Input.FirstName = Input.FirstName?.Trim() ?? string.Empty;
+            Input.LastName = Input.LastName?.Trim() ?? string.Empty;
+            Input.Email = Input.Email?.Trim() ?? string.Empty;
+
+            ModelState.Clear();
+            TryValidateModel(Input);
+
             if (ModelState.IsValid)
             {
                 var user = CreateUser();

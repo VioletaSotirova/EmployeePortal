@@ -1,4 +1,4 @@
-﻿using EmployeePortal.Services.Data.Interfaces;
+using EmployeePortal.Services.Data.Interfaces;
 using EmployeePortal.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,9 +18,10 @@ namespace EmployeePortal.Web.Controllers
             this._leaveSummaryService = leaveSummaryService;
 
         }
+        [Authorize(Roles = "HR, Admin")]
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction(nameof(Pending));
         }
 
         [Authorize(Roles = "HR, Admin")]

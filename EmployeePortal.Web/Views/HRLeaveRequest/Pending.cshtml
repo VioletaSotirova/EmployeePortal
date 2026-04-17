@@ -8,17 +8,17 @@
     var leaveTypes = ViewBag.LeaveTypes as List<LeaveTypeDropdownViewModel> ?? new List<LeaveTypeDropdownViewModel>();
 }
 
-<h2>Заявления за одобрение</h2>
+<h2>Pending approval</h2>
 
 <form method="get" class="row g-3 mb-3">
     <div class="col-md-3">
-        <label class="form-label">Служител</label>
-        <input type="text" name="EmployeeName" value="@filter.EmployeeName" class="form-control" placeholder="Име..." />
+        <label class="form-label">Employee</label>
+        <input type="text" name="EmployeeName" value="@filter.EmployeeName" class="form-control" placeholder="Name..." />
     </div>
     <div class="col-md-2">
-        <label class="form-label">Тип отпуск</label>
+        <label class="form-label">Leave type</label>
         <select name="LeaveTypeId" class="form-select">
-            <option value="">Всички</option>
+            <option value="">All</option>
             @foreach (var lt in leaveTypes)
             {
                 if (filter.LeaveTypeId == lt.Id)
@@ -33,34 +33,34 @@
         </select>
     </div>
     <div class="col-md-2">
-        <label class="form-label">От дата</label>
+        <label class="form-label">From date</label>
         <input type="date" name="FromDate" value="@(filter.FromDate?.ToString("yyyy-MM-dd"))" class="form-control" />
     </div>
     <div class="col-md-2">
-        <label class="form-label">До дата</label>
+        <label class="form-label">To date</label>
         <input type="date" name="ToDate" value="@(filter.ToDate?.ToString("yyyy-MM-dd"))" class="form-control" />
     </div>
     <div class="col-md-3 d-flex align-items-end gap-2">
-        <button type="submit" class="btn btn-primary">Филтрирай</button>
-        <a asp-action="Pending" class="btn btn-outline-secondary">Изчисти</a>
+        <button type="submit" class="btn btn-primary">Apply filter</button>
+        <a asp-action="Pending" class="btn btn-outline-secondary">Clear</a>
     </div>
 </form>
 
 <table class="table table-dark table-striped">
     <thead>
         <tr>
-            <th>Служител</th>
-            <th>Тип</th>
-            <th>Период</th>
-            <th>Дни</th>
-            <th>Създадено на</th>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Period</th>
+            <th>Days</th>
+            <th>Created</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
         @if (!Model.Any())
         {
-            <tr><td colspan="6" class="text-center">Няма заявки.</td></tr>
+            <tr><td colspan="6" class="text-center">No requests found.</td></tr>
         }
         else
         {
@@ -69,11 +69,11 @@
                 <tr>
                     <td>@item.EmployeeName</td>
                     <td>@item.LeaveTypeName</td>
-                    <td>@item.StartDate.ToString("dd.MM.yyyy") - @item.EndDate.ToString("dd.MM.yyyy")</td>
+                    <td>@item.StartDate.ToString("dd.MM.yyyy") – @item.EndDate.ToString("dd.MM.yyyy")</td>
                     <td>@item.TotalDays</td>
                     <td>@item.CreatedOn.ToString("dd.MM.yyyy HH:mm")</td>
                     <td>
-                        <a asp-controller="HRLeaveRequest" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Детайли</a>
+                        <a asp-controller="HRLeaveRequest" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Details</a>
                     </td>
                 </tr>
             }

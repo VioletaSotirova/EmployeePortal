@@ -1,27 +1,31 @@
-﻿@model EmployeePortal.Web.ViewModels.LeaveRequestDetailsViewModel
+@model EmployeePortal.Web.ViewModels.LeaveRequestDetailsViewModel
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Leave request details";
+}
 
-<h2>Детайли за отпуск</h2>
+<h2>Leave request details</h2>
 
-<p><strong>Служител:</strong> @Model.EmployeeName</p>
-<p><strong>Тип:</strong> @Model.LeaveTypeName</p>
-<p><strong>Период:</strong> @Model.StartDate.ToShortDateString() - @Model.EndDate.ToShortDateString()</p>
-<p><strong>Дни:</strong> @Model.TotalDays</p>
-<p><strong>Статус:</strong> @Model.Status</p>
+<p><strong>Employee:</strong> @Model.EmployeeName</p>
+<p><strong>Type:</strong> @Model.LeaveTypeName</p>
+<p><strong>Period:</strong> @Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy")</p>
+<p><strong>Days:</strong> @Model.TotalDays</p>
+<p><strong>Status:</strong> @Model.Status</p>
 
 <form asp-action="Approve" method="post">
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="form-group">
-        <label for="HrComment">Коментар (по избор)</label>
-        <textarea name="HrComment" class="form-control"></textarea>
+        <label for="HrComment">Comment (optional)</label>
+        <textarea id="HrComment" name="HrComment" class="form-control"></textarea>
     </div>
-    <button type="submit" class="btn btn-success">Одобри</button>
+    <button type="submit" class="btn btn-success">Approve</button>
 </form>
 
 <form asp-action="Reject" method="post" class="mt-2">
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="form-group">
-        <label for="HrComment">Коментар (по избор)</label>
-        <textarea name="HrComment" class="form-control"></textarea>
+        <label for="HrCommentReject">Comment (optional)</label>
+        <textarea id="HrCommentReject" name="HrComment" class="form-control"></textarea>
     </div>
-    <button type="submit" class="btn btn-danger">Откажи</button>
+    <button type="submit" class="btn btn-danger">Reject</button>
 </form>

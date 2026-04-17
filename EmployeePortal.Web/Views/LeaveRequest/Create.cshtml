@@ -7,20 +7,23 @@
 <h2 class="mb-3">Create Leave Request</h2>
 
 <form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
     <div class="mb-3">
         <label class="form-label">Leave Type</label>
         <select asp-for="SelectedLeaveTypeId" asp-items="@(new SelectList(Model.LeaveTypes, "Id", "Name"))" class="form-control"></select>
+        <span asp-validation-for="SelectedLeaveTypeId" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
         <label class="form-label">Start Date</label>
         <input asp-for="StartDate" class="form-control" type="date" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
         <label class="form-label">End Date</label>
         <input asp-for="EndDate" class="form-control" type="date" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-primary">Create</button>
